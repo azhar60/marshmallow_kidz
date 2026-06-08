@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Marshmallow Kidz" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag "application", "marshmallow", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <% if authenticated? %>
+      <div class="app-shell">
+        <%= render AppLayout::SidebarComponent.new(
+              user: Current.user,
+              current_section: content_for(:current_section)&.strip&.to_sym
+            ) %>
+
+        <div class="main-area">
+          <% if flash[:alert] %>
+            <div class="flash alert" role="alert"><%= flash[:alert] %></div>
+          <% end %>
+          <% if flash[:notice] %>
+            <div class="flash notice" role="status"><%= flash[:notice] %></div>
+          <% end %>
+
+          <%= render AppLayout::TopbarComponent.new(
+                title: content_for(:page_title).presence || "Marshmallow Kidz",
+                crumb: content_for(:page_crumb).presence
+              ) %>
+
+          <main class="page-content" id="main-content">
+            <%= yield %>
+          </main>
+        </div>
+      </div>
+    <% else %>
+      <% if flash[:alert] %>
+        <div class="flash alert" role="alert"><%= flash[:alert] %></div>
+      <% end %>
+      <%= yield %>
+    <% end %>
+  </body>
+</html>

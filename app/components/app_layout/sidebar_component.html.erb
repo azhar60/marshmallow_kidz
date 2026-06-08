@@ -1,0 +1,35 @@
+<aside class="side">
+  <div class="brand">
+    <div class="mk">
+      <svg viewBox="0 0 100 70" fill="none">
+        <path d="M8 60 V28 Q8 14 22 14 Q34 14 34 30 V60 M34 30 Q34 14 48 14 Q60 14 60 30 V60" stroke="#082C46" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <path d="M60 60 V28 Q60 14 74 14 Q88 14 88 30 V60" stroke="#082C46" stroke-width="8" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <div>
+      <b>Marshmallow</b>
+      <span>Kidz · ERP</span>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Main navigation">
+    <% visible_nav_items.each do |item| %>
+      <%= link_to helpers.send(item[:path_helper]),
+            class: "#{active?(item) ? 'active' : ''}",
+            aria: { current: active?(item) ? "page" : nil },
+            data: { section: item[:key] } do %>
+        <%= item[:icon].html_safe %>
+        <%= item[:label] %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <div class="foot">
+    <div class="av"><%= user_initials %></div>
+    <div style="flex:1">
+      <b><%= @user.username %></b>
+      <small><%= user_role_label %></small>
+    </div>
+    <%= link_to "Log out", session_path, data: { turbo_method: :delete }, class: "logout-link" %>
+  </div>
+</aside>

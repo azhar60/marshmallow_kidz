@@ -1,0 +1,13 @@
+<header class="topbar">
+  <div>
+    <h2><%= @title %></h2>
+    <% if @crumb %>
+      <div class="crumb"><%= @crumb %></div>
+    <% end %>
+  </div>
+  <div class="top-actions">
+    <% if @new_button_label && @new_button_path %>
+      <%= link_to @new_button_label, @new_button_path, class: "btn amber" %>
+    <% end %>
+  </div>
+</header>
