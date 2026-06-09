@@ -31,6 +31,20 @@ RSpec.describe InventoryPolicy, type: :policy do
     end
   end
 
+  describe "#manage? (owner-only: costs, raw/consumable panels, buy/add/void)" do
+    it "is true for an owner" do
+      expect(described_class.new(create(:user, :owner), :inventory).manage?).to be true
+    end
+
+    it "is false for sales" do
+      expect(described_class.new(create(:user), :inventory).manage?).to be false
+    end
+
+    it "is false when unauthenticated" do
+      expect(described_class.new(nil, :inventory).manage?).to be false
+    end
+  end
+
   describe "non-index actions (deny-by-default)" do
     let(:user) { create(:user, :owner) }
 

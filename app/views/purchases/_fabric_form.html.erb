@@ -1,0 +1,18 @@
+<%= form_with url: purchases_path, scope: :purchase do |f| %>
+  <%= f.hidden_field :purchase_type, value: "raw_material" %>
+  <div class="field">
+    <%= f.label :supplier_id, "Supplier" %>
+    <%= f.select :supplier_id, @suppliers.map { |s| [ s.name, s.id ] }, {}, class: "searchable" %>
+  </div>
+  <div class="field"><%= f.label :purchase_date, "Date" %><%= f.date_field :purchase_date, value: Date.current %></div>
+  <div class="field"><%= f.label :raw_material_name, "Material" %><%= f.text_field :raw_material_name %></div>
+  <div class="field">
+    <%= f.label :raw_material_unit, "Unit" %>
+    <%= f.select :raw_material_unit, RawMaterial.units.keys.map { |u| [ u, u ] } %>
+  </div>
+  <div class="field"><%= f.label :quantity, "Quantity" %><%= f.number_field :quantity, step: "0.01" %></div>
+  <div class="field"><%= f.label :unit_cost, "Rate / unit" %><%= f.number_field :unit_cost, step: "0.01" %></div>
+  <div class="field"><%= f.label :paid_cash, "Paid in cash" %><%= f.number_field :paid_cash, value: 0 %></div>
+  <div class="field"><%= f.label :paid_bank, "Paid in bank" %><%= f.number_field :paid_bank, value: 0 %></div>
+  <%= f.submit "Save Fabric Purchase", class: "btn" %>
+<% end %>

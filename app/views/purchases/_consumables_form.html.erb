@@ -1,0 +1,28 @@
+<%= form_with url: purchases_path, scope: :purchase do |f| %>
+  <%= f.hidden_field :purchase_type, value: "consumable" %>
+  <div class="field">
+    <%= f.label :supplier_id, "Supplier" %>
+    <%= f.select :supplier_id, @suppliers.map { |s| [ s.name, s.id ] }, {}, class: "searchable" %>
+  </div>
+  <div class="field"><%= f.label :purchase_date, "Date" %><%= f.date_field :purchase_date, value: Date.current %></div>
+
+  <table class="mini-tbl">
+    <thead><tr><th>Type</th><th>Quantity</th><th>Total cost</th></tr></thead>
+    <tbody>
+      <% %w[card label tag].each_with_index do |kind, i| %>
+        <tr>
+          <td>
+            <%= kind.capitalize %>
+            <input type="hidden" name="purchase[items][<%= i %>][kind]" value="<%= kind %>">
+          </td>
+          <td><input type="number" id="consumable_<%= kind %>_qty" name="purchase[items][<%= i %>][quantity]" value="0" aria-label="<%= kind.capitalize %> quantity"></td>
+          <td><input type="number" id="consumable_<%= kind %>_cost" name="purchase[items][<%= i %>][total_cost]" value="0" aria-label="<%= kind.capitalize %> total cost"></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <div class="field"><%= f.label :paid_cash, "Paid in cash" %><%= f.number_field :paid_cash, value: 0 %></div>
+  <div class="field"><%= f.label :paid_bank, "Paid in bank" %><%= f.number_field :paid_bank, value: 0 %></div>
+  <%= f.submit "Save Consumables Purchase", class: "btn" %>
+<% end %>

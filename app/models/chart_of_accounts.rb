@@ -22,6 +22,7 @@ module ChartOfAccounts
     { code: "1200", name: "Inventory – Raw Material",  account_type: :asset },
     { code: "1210", name: "Inventory – WIP",           account_type: :asset },
     { code: "1220", name: "Inventory – Finished Goods", account_type: :asset },
+    { code: "1230", name: "Inventory – Consumables",    account_type: :asset },
     { code: "1300", name: "Accounts Receivable",       account_type: :asset },
 
     # --- Liabilities (2xxx) ---
@@ -58,4 +59,9 @@ module ChartOfAccounts
   def self.accounts_receivable    = Account.find_by!(code: "1300")
   def self.accounts_payable       = Account.find_by!(code: "2100")
   def self.opening_balance_equity = Account.find_by!(code: "3100")
+  def self.inventory_raw          = Account.find_by!(code: "1200")
+  def self.inventory_consumables  = Account.find_by!(code: "1230")
+  def self.inventory_finished     = Account.find_by!(code: "1220")
+  def self.cash                   = Account.find_by!(code: "1100")
+  def self.bank                   = Account.find_by!(code: "1110")
 end

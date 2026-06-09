@@ -1,0 +1,21 @@
+<div class="panel">
+  <h3>Consumables</h3>
+  <table>
+    <thead>
+      <tr><th>Type</th><th>On hand</th><th>Avg Unit Cost</th></tr>
+    </thead>
+    <tbody>
+      <% consumables.each do |c| %>
+        <tr>
+          <td><b><%= c.kind.capitalize %></b></td>
+          <td><%= c.on_hand_qty %></td>
+          <td>Rs <%= number_with_precision(c.avg_cost, precision: 2, delimiter: ",") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <div class="stat-line">
+    <span>Branding cost / garment (card + label + tag)</span>
+    <b>Rs <%= number_with_precision(branding_cost, precision: 2, delimiter: ",") %></b>
+  </div>
+</div>

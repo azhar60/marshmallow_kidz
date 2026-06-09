@@ -267,4 +267,38 @@ RSpec.describe ProductVariant, type: :model do
       end
     end
   end
+
+  # ------------------------------------------------------------------ #
+  # #recompute_stock! — replay excludes reversed movements (void primitive)
+  # ------------------------------------------------------------------ #
+  describe "#recompute_stock! with reversed movements" do
+    let(:variant) do
+      create(:product_variant, article: article, design: design,
+             color: color, size: size)
+    end
+
+    it "restores prior quantity and avg_cost exactly when a later inbound is reversed" do
+      variant.apply_movement!(quantity: 100, unit_cost: 480, stage: :finished)
+      variant.apply_movement!(quantity: 50,  unit_cost: 495, stage: :finished)
+      variant.reload
+      expect(variant.avg_cost).to eq(BigDecimal("485.00"))
+
+      # Void the second inbound (50 @ 495) and recompute by replay
+      variant.stock_movements.order(:created_at, :id).last.update!(reversed: true)
+      variant.recompute_stock!
+      variant.reload
+
+      expect(variant.on_hand_qty).to eq(100)
+      expect(variant.avg_cost).to eq(BigDecimal("480.00"))
+    end
+
+    it "resets avg_cost to the new inbound cost after stock is fully drawn down" do
+      variant.apply_movement!(quantity: 10, unit_cost: 480, stage: :finished)
+      variant.apply_movement!(quantity: -10, unit_cost: 0, stage: :finished)
+      variant.apply_movement!(quantity: 5,  unit_cost: 600, stage: :finished)
+      variant.reload
+      expect(variant.on_hand_qty).to eq(5)
+      expect(variant.avg_cost).to eq(BigDecimal("600.00"))
+    end
+  end
 end

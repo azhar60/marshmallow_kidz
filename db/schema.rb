@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_03_131819) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_08_090005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -82,6 +82,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_03_131819) do
     t.index ["name"], name: "index_colors_on_name", unique: true
   end
 
+  create_table "consumables", force: :cascade do |t|
+    t.integer "kind", null: false
+    t.integer "on_hand_qty", default: 0, null: false
+    t.decimal "avg_cost", precision: 12, scale: 2, default: "0.0", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kind"], name: "index_consumables_on_kind", unique: true
+  end
+
   create_table "designs", force: :cascade do |t|
     t.string "name", null: false
     t.boolean "active", default: true, null: false
@@ -151,6 +161,44 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_03_131819) do
     t.index ["size_id"], name: "index_product_variants_on_size_id"
   end
 
+  create_table "purchase_lines", force: :cascade do |t|
+    t.bigint "purchase_id", null: false
+    t.string "stockable_type", null: false
+    t.bigint "stockable_id", null: false
+    t.decimal "quantity", precision: 14, scale: 2, null: false
+    t.decimal "unit_cost", precision: 12, scale: 2, null: false
+    t.decimal "line_total", precision: 14, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purchase_id"], name: "index_purchase_lines_on_purchase_id"
+    t.index ["stockable_type", "stockable_id"], name: "index_purchase_lines_on_stockable"
+  end
+
+  create_table "purchases", force: :cascade do |t|
+    t.bigint "supplier_id", null: false
+    t.date "purchase_date", null: false
+    t.integer "purchase_type", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "finished_source"
+    t.decimal "paid_cash", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "paid_bank", precision: 12, scale: 2, default: "0.0", null: false
+    t.string "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
+  end
+
+  create_table "raw_materials", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "unit", null: false
+    t.decimal "on_hand_qty", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "avg_cost", precision: 12, scale: 2, default: "0.0", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_raw_materials_on_name", unique: true
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -195,12 +243,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_03_131819) do
     t.string "stockable_type", null: false
     t.bigint "stockable_id", null: false
     t.integer "stage", null: false
-    t.integer "quantity", null: false
+    t.decimal "quantity", precision: 14, scale: 2, null: false
     t.decimal "unit_cost", precision: 12, scale: 2, default: "0.0", null: false
     t.string "source_type"
     t.bigint "source_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "reversed", default: false, null: false
+    t.index ["reversed"], name: "index_stock_movements_on_reversed"
     t.index ["source_type", "source_id"], name: "index_stock_movements_on_source"
     t.index ["stockable_type", "stockable_id"], name: "index_stock_movements_on_stockable"
   end
@@ -226,6 +276,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_03_131819) do
   add_foreign_key "product_variants", "colors"
   add_foreign_key "product_variants", "designs"
   add_foreign_key "product_variants", "sizes"
+  add_foreign_key "purchase_lines", "purchases"
+  add_foreign_key "purchases", "parties", column: "supplier_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "size_set_memberships", "size_sets"
   add_foreign_key "size_set_memberships", "sizes"

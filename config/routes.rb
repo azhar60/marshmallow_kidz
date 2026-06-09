@@ -1,6 +1,11 @@
 Rails.application.routes.draw do
   resource :session
 
+  # Purchases (create) + void modelled as a nested cancellation create.
+  resources :purchases, only: %i[create] do
+    resource :cancellation, only: %i[create], controller: "purchase_cancellations"
+  end
+
   # Root → HomeController redirects by role (owner → dashboard, sales → sales)
   root "home#index"
 

@@ -1,0 +1,26 @@
+<div class="panel">
+  <h3>Recent Purchases</h3>
+  <table>
+    <thead><tr><th>Supplier</th><th>Type</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <% purchases.each do |purchase| %>
+        <tr class="<%= 'cancelled' if purchase.cancelled? %>">
+          <td><%= purchase.supplier.name %></td>
+          <td><%= purchase.purchase_type.humanize %></td>
+          <td>Rs <%= number_with_delimiter(purchase.total.to_i) %></td>
+          <td><span class="pill <%= purchase.cancelled? ? 'cancel' : 'paid' %>"><%= purchase.status.capitalize %></span></td>
+          <td>
+            <% if purchase.active? %>
+              <%= button_to "Void", purchase_cancellation_path(purchase), method: :post,
+                    class: "btn ghost",
+                    form: { data: { turbo_confirm: "Void this purchase? This reverses its stock and ledger effects." } } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if purchases.empty? %>
+        <tr><td colspan="5" class="muted">No purchases yet.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,4 +1,7 @@
 class ProductVariant < ApplicationRecord
+  # Weighted-average costing + stock_movements association (shared concern).
+  include Stockable
+
   # ------------------------------------------------------------------ #
   # Associations                                                         #
   # ------------------------------------------------------------------ #
@@ -8,8 +11,6 @@ class ProductVariant < ApplicationRecord
   belongs_to :color, optional: true
 
   has_one_attached :photo
-
-  has_many :stock_movements, as: :stockable, dependent: :restrict_with_error
 
   # ------------------------------------------------------------------ #
   # Enums                                                                #
@@ -44,48 +45,9 @@ class ProductVariant < ApplicationRecord
   end
 
   # ------------------------------------------------------------------ #
-  # Stock movement — public interface                                    #
-  # ------------------------------------------------------------------ #
-  # Records a stock movement and recomputes on_hand_qty / avg_cost.
-  # Inbound (quantity > 0): updates weighted-average cost.
-  # Outbound (quantity < 0): decreases on_hand_qty; avg_cost unchanged.
-  # No overselling guard here — higher-level layers handle that.
-  def apply_movement!(quantity:, unit_cost: 0, stage: :finished, source: nil)
-    transaction do
-      stock_movements.create!(quantity:, unit_cost:, stage:, source:)
-      recompute_stock!(quantity:, unit_cost:)
-    end
-  end
-
-  # ------------------------------------------------------------------ #
   # Private                                                              #
   # ------------------------------------------------------------------ #
   private
-
-  def recompute_stock!(quantity:, unit_cost:)
-    old_qty = on_hand_qty
-    old_avg = avg_cost.to_d
-    new_qty = old_qty + quantity
-
-    new_avg = weighted_average(old_qty, old_avg, quantity, unit_cost)
-
-    # update_columns skips validations/callbacks (we don't want the create-only
-    # label/internal_code callbacks or the uniqueness check re-firing on a derived
-    # recompute), but we set updated_at explicitly so cache keys / ETags stay fresh.
-    update_columns(on_hand_qty: new_qty, avg_cost: new_avg.round(2), updated_at: Time.current)
-  end
-
-  # Weighted-average formula for inbound stock.
-  # Outbound movements leave avg_cost unchanged.
-  def weighted_average(old_qty, old_avg, in_qty, in_cost)
-    return old_avg unless in_qty.positive?
-
-    old_total = BigDecimal(old_qty.to_s) * old_avg
-    in_total  = BigDecimal(in_qty.to_s) * BigDecimal(in_cost.to_s)
-    new_qty   = BigDecimal((old_qty + in_qty).to_s)
-
-    (old_total + in_total) / new_qty
-  end
 
   def generate_label
     return if label.present?

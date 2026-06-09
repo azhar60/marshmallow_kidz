@@ -1,0 +1,49 @@
+<%= form_with url: purchases_path, scope: :purchase do |f| %>
+  <%= f.hidden_field :purchase_type, value: "finished_goods" %>
+  <div class="field">
+    <%= f.label :supplier_id, "Supplier" %>
+    <%= f.select :supplier_id, @suppliers.map { |s| [ s.name, s.id ] }, {}, class: "searchable" %>
+  </div>
+  <div class="field"><%= f.label :purchase_date, "Date" %><%= f.date_field :purchase_date, value: Date.current %></div>
+  <div class="field">
+    <%= f.label :article_id, "Article" %>
+    <%= f.select :article_id, @articles.map { |a| [ a.name, a.id ] }, {}, class: "searchable" %>
+  </div>
+  <div class="field">
+    <%= f.label :design_id, "Design" %>
+    <%= f.select :design_id, @designs.map { |d| [ d.name, d.id ] }, {}, class: "searchable" %>
+  </div>
+  <div class="field">
+    <%= f.label :finished_source, "Branding" %>
+    <%= f.select :finished_source, [ [ "Own label", "own_label" ], [ "No label", "no_label" ] ] %>
+  </div>
+  <div class="field"><%= f.label :price, "Price / piece" %><%= f.number_field :price, step: "0.01" %></div>
+  <div class="field"><%= f.label :paid_cash, "Paid in cash" %><%= f.number_field :paid_cash, value: 0 %></div>
+  <div class="field"><%= f.label :paid_bank, "Paid in bank" %><%= f.number_field :paid_bank, value: 0 %></div>
+
+  <div data-controller="stock-builder">
+    <div data-stock-builder-target="blocks">
+      <div class="ret-block" data-stock-builder-target="block">
+        <div class="field">
+          <label for="finished_color_0">Color</label>
+          <select id="finished_color_0" name="purchase[colors][0][color_id]" class="searchable">
+            <option value="">(no color)</option>
+            <% @colors.each do |c| %><option value="<%= c.id %>"><%= c.name %></option><% end %>
+          </select>
+        </div>
+        <div class="rc-grid">
+          <% @sizes.each_with_index do |size, i| %>
+            <div class="rc-cell">
+              <input type="hidden" name="purchase[colors][0][lines][<%= i %>][size_id]" value="<%= size.id %>">
+              <label for="qty_size_<%= size.number %>">Size <%= size.number %></label>
+              <input type="number" id="qty_size_<%= size.number %>" name="purchase[colors][0][lines][<%= i %>][quantity]" value="0">
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="btn ghost" data-action="stock-builder#addColor">+ Add another color</button>
+  </div>
+
+  <%= f.submit "Save Finished Stock", class: "btn" %>
+<% end %>

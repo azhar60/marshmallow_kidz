@@ -97,4 +97,44 @@ RSpec.describe StockMovement, type: :model do
       expect(mv).to be_valid
     end
   end
+
+  # ------------------------------------------------------------------ #
+  # Phase B: fractional quantity (raw materials in yards/meters)         #
+  # ------------------------------------------------------------------ #
+  describe "fractional quantity" do
+    it "stores and round-trips a decimal quantity" do
+      mv = create(:stock_movement, stockable: variant, quantity: BigDecimal("150.5"), unit_cost: 500)
+      expect(mv.reload.quantity).to eq(BigDecimal("150.5"))
+    end
+  end
+
+  # ------------------------------------------------------------------ #
+  # Phase B: consumable stage                                            #
+  # ------------------------------------------------------------------ #
+  describe "consumable stage" do
+    it "accepts consumable" do
+      mv = build(:stock_movement, stockable: variant, stage: :consumable)
+      expect(mv).to be_valid
+      expect(mv.stage).to eq("consumable")
+    end
+  end
+
+  # ------------------------------------------------------------------ #
+  # Phase B: reversed flag + active/reversed scopes                      #
+  # ------------------------------------------------------------------ #
+  describe "reversed flag and scopes" do
+    it "defaults reversed to false" do
+      mv = create(:stock_movement, stockable: variant)
+      expect(mv.reversed).to be false
+    end
+
+    it "active scope excludes reversed movements; reversed scope returns them" do
+      live    = create(:stock_movement, stockable: variant, quantity: 10)
+      voided  = create(:stock_movement, stockable: variant, quantity: 5, reversed: true)
+      expect(StockMovement.active).to include(live)
+      expect(StockMovement.active).not_to include(voided)
+      expect(StockMovement.reversed).to include(voided)
+      expect(StockMovement.reversed).not_to include(live)
+    end
+  end
 end

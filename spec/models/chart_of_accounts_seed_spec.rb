@@ -13,6 +13,7 @@ RSpec.describe ChartOfAccounts, type: :model do
       "1200" => { name: "Inventory – Raw Material",     account_type: :asset },
       "1210" => { name: "Inventory – WIP",              account_type: :asset },
       "1220" => { name: "Inventory – Finished Goods",   account_type: :asset },
+      "1230" => { name: "Inventory – Consumables",      account_type: :asset },
       "1300" => { name: "Accounts Receivable",          account_type: :asset },
       "2100" => { name: "Accounts Payable",             account_type: :liability },
       "3100" => { name: "Opening Balance Equity",       account_type: :equity },
@@ -37,7 +38,7 @@ RSpec.describe ChartOfAccounts, type: :model do
 
     it "assigns correct account_types" do
       seed!
-      asset_codes    = %w[1100 1110 1200 1210 1220 1300]
+      asset_codes    = %w[1100 1110 1200 1210 1220 1230 1300]
       liability_codes = %w[2100]
       equity_codes   = %w[3100 3200 3300]
       income_codes   = %w[4100]

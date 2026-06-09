@@ -1,0 +1,31 @@
+<div class="inv-actions">
+  <div data-controller="modal">
+    <button type="button" class="btn amber" data-action="modal#handleOpen">+ Buy Fabric</button>
+    <div class="overlay" id="modal-fabric" data-modal-target="overlay" data-action="click->modal#handleBackdropClick">
+      <div class="modal" data-modal-target="modal">
+        <div class="modal-head"><b>Buy Fabric / Raw Material</b><button type="button" class="x" data-action="modal#handleClose">&times;</button></div>
+        <div class="modal-body"><%= render "purchases/fabric_form" %></div>
+      </div>
+    </div>
+  </div>
+
+  <div data-controller="modal">
+    <button type="button" class="btn" data-action="modal#handleOpen">+ Buy Cards / Labels / Tags</button>
+    <div class="overlay" id="modal-consumables" data-modal-target="overlay" data-action="click->modal#handleBackdropClick">
+      <div class="modal" data-modal-target="modal">
+        <div class="modal-head"><b>Buy Cards / Labels / Tags</b><button type="button" class="x" data-action="modal#handleClose">&times;</button></div>
+        <div class="modal-body"><%= render "purchases/consumables_form" %></div>
+      </div>
+    </div>
+  </div>
+
+  <div data-controller="modal">
+    <button type="button" class="btn" data-action="modal#handleOpen">+ Add Finished Stock</button>
+    <div class="overlay" id="modal-finished" data-modal-target="overlay" data-action="click->modal#handleBackdropClick">
+      <div class="modal" data-modal-target="modal">
+        <div class="modal-head"><b>Add Finished Stock</b><button type="button" class="x" data-action="modal#handleClose">&times;</button></div>
+        <div class="modal-body"><%= render "purchases/finished_form" %></div>
+      </div>
+    </div>
+  </div>
+</div>

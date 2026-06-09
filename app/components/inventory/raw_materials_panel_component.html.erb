@@ -1,0 +1,21 @@
+<div class="panel">
+  <h3>Raw Materials</h3>
+  <table>
+    <thead>
+      <tr><th>Material</th><th>Unit</th><th>On hand</th><th>Avg Cost</th></tr>
+    </thead>
+    <tbody>
+      <% materials.each do |m| %>
+        <tr>
+          <td><b><%= m.name %></b></td>
+          <td><%= m.unit %></td>
+          <td><%= m.on_hand_qty.to_s.sub(/\.0+\z/, "") %></td>
+          <td>Rs <%= number_with_precision(m.avg_cost, precision: 2, delimiter: ",") %></td>
+        </tr>
+      <% end %>
+      <% if materials.empty? %>
+        <tr><td colspan="4" class="muted">No raw materials yet.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

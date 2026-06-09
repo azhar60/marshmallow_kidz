@@ -8,7 +8,15 @@ class StockMovement < ApplicationRecord
   # ------------------------------------------------------------------ #
   # Enums                                                                #
   # ------------------------------------------------------------------ #
-  enum :stage, { raw: 0, wip: 1, finished: 2 }
+  enum :stage, { raw: 0, wip: 1, finished: 2, consumable: 3 }
+
+  # ------------------------------------------------------------------ #
+  # Scopes                                                               #
+  # ------------------------------------------------------------------ #
+  # Voided movements (reversed: true) are kept for audit but excluded from
+  # stock replay; `active` is the set that counts toward on_hand_qty/avg_cost.
+  scope :active,   -> { where(reversed: false) }
+  scope :reversed, -> { where(reversed: true) }
 
   # ------------------------------------------------------------------ #
   # Validations                                                          #
